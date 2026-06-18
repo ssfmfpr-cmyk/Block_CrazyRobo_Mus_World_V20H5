@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Crazy Robo: Racon ve İnsanlar - V14</title>
+    <style>body { margin: 0; overflow: hidden; background: #333; }</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <script>
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({antialias:true});
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+
+        // İnsan Oluşturma Fonksiyonu (Kollu-Bacaklı)
+        function createPerson(x, z, isGang) {
+            const group = new THREE.Group();
+            const color = isGang ? 0x222222 : 0xffccaa; // Çete siyah, insan ten rengi gibi
+            
+            // Gövde
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.2), new THREE.MeshStandardMaterial({color: isGang ? 0x333333 : 0x0000ff}));
+            body.position.y = 0.5;
+            group.add(body);
+            
+            // Kafa
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshStandardMaterial({color: 0xffdbac}));
+            head.position.y = 0.9;
+            group.add(head);
+
+            // Kollar (Hareketli)
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.1), new THREE.MeshStandardMaterial({color: 0x888888}));
+            arm.position.set(0.25, 0.5, 0);
+            group.add(arm);
+            
+            group.position.set(x, 0, z);
+            group.userData = { time: Math.random() * 10, isGang: isGang };
+            scene.add(group);
+            return group;
+        }
+
+        const people = [];
+        // Çeteleri yerleştir
+        for(let i=0; i<4; i++) people.push(createPerson(5 + i*0.5, 5, true));
+        // Normal insanları yerleştir
+        for(let i=0; i<5; i++) people.push(createPerson(-10 + i*2, -10, false));
+
+        camera.position.set(0, 5, 15);
+        camera.lookAt(0, 0, 0);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            people.forEach(p => {
+                p.userData.time += 0.1;
+                // Eğer çeteyse racon hareketi yap (kolları salla)
+                if(p.userData.isGang) {
+                    p.children[2].rotation.z = Math.sin(p.userData.time) * 0.5;
+                }
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
+
